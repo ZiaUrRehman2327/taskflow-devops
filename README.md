@@ -147,13 +147,33 @@ taskflow-devops/
 └── docs/                     # diagrams and screenshots
 ```
 
-## Team
+## Author
 
-| Member | Role | Main contributions |
-|---|---|---|
-| Zia Ur Rehman | Team Lead / DevOps | Azure setup, Jenkins pipeline, GitHub Actions |
-| _Member 2_ | | |
-| _Member 3_ | | |
+<table>
+  <tr>
+    <td align="center" width="140">
+      <a href="https://github.com/ZiaUrRehman2327">
+        <img src="https://github.com/ZiaUrRehman2327.png" width="96" alt="Zia Ur Rehman"><br>
+        <sub><b>Zia Ur Rehman</b></sub>
+      </a>
+    </td>
+    <td>
+      <b>Zia Ur Rehman</b> · BS Data Science<br>
+      Institute of Management Sciences (IMSciences), Peshawar<br><br>
+      Designed and delivered this project end to end: the Flask application and automated tests,
+      Docker image, Azure App Service hosting, the Jenkins and GitHub Actions CI/CD pipelines,
+      release scenarios (deploy, failed test, new release, rollback) and Azure monitoring.<br><br>
+      <a href="https://github.com/ZiaUrRehman2327">GitHub</a>
+    </td>
+  </tr>
+</table>
+
+| | |
+|---|---|
+| **Course** | Cloud Computing |
+| **Project** | Mandatory Course Project, Group A |
+| **Supervisor** | Sir Ijaz Ullah |
+| **Institute** | Institute of Management Sciences, Peshawar |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and Pull Request workflow.
 
