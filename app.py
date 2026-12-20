@@ -207,11 +207,15 @@ def create_app(test_config=None):
 
     def render_tasks(db):
         status_filter = request.args.get("status")
+        search = request.args.get("q", "").strip()
         query = TASK_QUERY
         params = ()
         if status_filter in STATUSES:
             query += " WHERE t.status = ?"
             params = (status_filter,)
+        if search:
+            query += (" AND" if params else " WHERE") + " t.title LIKE ?"
+            params = params + (f"%{search}%",)
         rows = db.execute(query + " ORDER BY t.id DESC", params).fetchall()
         counts = {s: 0 for s in STATUSES}
         for row in db.execute("SELECT status, COUNT(*) AS n FROM tasks GROUP BY status"):

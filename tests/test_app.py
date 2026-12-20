@@ -103,3 +103,10 @@ def test_add_team_member(client):
 
 def test_member_name_required(client):
     assert client.post("/team", data={"name": ""}).status_code == 400
+
+
+def test_search_tasks(client):
+    client.post("/tasks", data={"title": "Unique search item", "priority": "Low"})
+    res = client.get("/tasks?q=Unique")
+    assert b"Unique search item" in res.data
+    assert b"Write Dockerfile" not in res.data

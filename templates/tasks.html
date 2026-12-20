@@ -24,6 +24,10 @@
   </form>
 </section>
 
+<form method="get" class="panel form-grid">
+  <label class="field span-3">Search tasks<input name="q" value="{{ request.args.get('q', '') }}" placeholder="Type a task title..."></label>
+  <div class="form-actions"><button type="submit" class="btn btn-primary">Search</button></div>
+</form>
 <div class="tabs">
   <a href="{{ url_for('tasks') }}" class="tab {{ 'active' if not status_filter }}">All <span class="count">{{ total }}</span></a>
   {% for s in statuses %}
