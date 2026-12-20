@@ -16,7 +16,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 [Live app](https://zia-taskflow-cc.azurewebsites.net) ·
-[Docker Hub](https://hub.docker.com/r/DOCKERHUB_USERNAME/taskflow) ·
+[Docker Hub](https://hub.docker.com/r/ziaur123/taskflow) ·
 [Report a bug](../../issues/new?template=bug_report.md)
 
 <img src="docs/screenshots/dashboard.png" alt="TaskFlow dashboard" width="900">
