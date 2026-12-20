@@ -43,6 +43,8 @@ through **Jenkins** and **GitHub Actions**.
 | **Team** | Member cards with avatars, roles and workload (assigned / open / done) |
 | **Operations** | `/health` JSON endpoint, `/api/tasks` JSON API, custom 404 page, deployed version shown in the UI |
 
+- Task search (coming soon)
+
 <table>
 <tr>
 <td><img src="docs/screenshots/tasks.png" alt="Tasks"></td>
