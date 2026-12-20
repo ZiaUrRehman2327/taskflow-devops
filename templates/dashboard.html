@@ -2,7 +2,7 @@
 {% from "_icons.html" import icon %}
 {% from "_macros.html" import priority_badge, status_badge, avatar, project_tag with context %}
 {% block title %}Dashboard{% endblock %}
-{% block heading %}Dashboard{% endblock %}
+{% block heading %}Team Dashboard{% endblock %}
 {% block subtitle %}Overview of your team's work &middot; {{ today.strftime('%A, %d %B %Y') }}{% endblock %}
 {% block actions %}<a class="btn btn-primary" href="{{ url_for('tasks') }}#new">{{ icon('plus', 'icon sm') }}New task</a>{% endblock %}
 {% block content %}
