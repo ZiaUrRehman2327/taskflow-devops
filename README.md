@@ -160,3 +160,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and Pull Request workflow.
 ## License
 
 [MIT](LICENSE)
+> Last automated deployment test: Jenkins Poll SCM trigger.
