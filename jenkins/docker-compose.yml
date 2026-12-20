@@ -1,0 +1,17 @@
+# Run:  docker compose up -d --build     (from this jenkins/ folder)
+# Open: http://localhost:8080
+services:
+  jenkins:
+    build: .
+    container_name: jenkins
+    user: root                      # local demo only: lets Jenkins use the Docker socket on Docker Desktop
+    ports:
+      - "8080:8080"                 # Jenkins web dashboard
+      - "50000:50000"               # port for Jenkins agents
+    volumes:
+      - jenkins_home:/var/jenkins_home              # keeps jobs/config when container restarts
+      - /var/run/docker.sock:/var/run/docker.sock   # use the laptop's Docker engine
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:
