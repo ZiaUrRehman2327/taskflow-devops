@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import priority_badge, status_badge, avatar, project_tag with context %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block subtitle %}Overview of your team's work &middot; {{ today.strftime('%A, %d %B %Y') }}{% endblock %}
+{% block actions %}<a class="btn btn-primary" href="{{ url_for('tasks') }}#new">{{ icon('plus', 'icon sm') }}New task</a>{% endblock %}
+{% block content %}
+<section class="kpis">
+  <div class="kpi">
+    <div class="kpi-icon bg-indigo">{{ icon('layers') }}</div>
+    <div><p class="kpi-label">Total tasks</p><p class="kpi-value">{{ stats.total }}</p></div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-icon bg-sky">{{ icon('clock') }}</div>
+    <div><p class="kpi-label">In progress</p><p class="kpi-value">{{ stats.counts['In Progress'] }}</p></div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-icon bg-emerald">{{ icon('check') }}</div>
+    <div><p class="kpi-label">Completed</p><p class="kpi-value">{{ stats.counts['Done'] }}</p></div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-icon bg-rose">{{ icon('alert') }}</div>
+    <div><p class="kpi-label">Overdue</p><p class="kpi-value">{{ stats.overdue }}</p></div>
+  </div>
+</section>
+
+<section class="grid-3">
+  <div class="panel">
+    <div class="panel-head"><h2>Completion</h2></div>
+    <div class="ring-wrap">
+      <div class="ring" style="--p: {{ stats.progress }}"><span>{{ stats.progress }}%</span></div>
+      <ul class="legend">
+        <li><span class="sw sw-amber"></span>To Do<strong>{{ stats.counts['To Do'] }}</strong></li>
+        <li><span class="sw sw-sky"></span>In Progress<strong>{{ stats.counts['In Progress'] }}</strong></li>
+        <li><span class="sw sw-emerald"></span>Done<strong>{{ stats.counts['Done'] }}</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>Open work by priority</h2></div>
+    {% set maxp = [stats.priorities.values()|max, 1]|max %}
+    <div class="bars">
+      {% for p in ['High', 'Medium', 'Low'] %}
+      <div class="bar-row">
+        <span class="bar-label">{{ p }}</span>
+        <div class="bar-track"><div class="bar-fill fill-{{ p|lower }}" style="width: {{ (stats.priorities[p] * 100 / maxp)|round|int }}%"></div></div>
+        <span class="bar-num">{{ stats.priorities[p] }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="mini-stats">
+      <div><span>{{ stats.projects }}</span>Projects</div>
+      <div><span>{{ stats.members }}</span>Members</div>
+      <div><span>{{ stats.open }}</span>Open</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>Upcoming deadlines</h2><a class="link" href="{{ url_for('tasks') }}">View all</a></div>
+    <ul class="deadlines">
+      {% for t in upcoming %}
+      <li class="{{ 'is-overdue' if is_overdue(t) }}">
+        <div class="date-chip">{{ t.due_date[8:10] }}<small>{{ (t.due_date|nice_date)[3:6] }}</small></div>
+        <div class="dl-body">
+          <p class="dl-title">{{ t.title }}</p>
+          <p class="dl-meta">{{ t.project or 'No project' }}{% if is_overdue(t) %} &middot; <span class="overdue-text">Overdue</span>{% endif %}</p>
+        </div>
+        {% if t.member %}{{ avatar(t.member, 'sm') }}{% endif %}
+      </li>
+      {% else %}
+      <li class="empty-line">No upcoming deadlines.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Recent tasks</h2><a class="link" href="{{ url_for('tasks') }}">Manage tasks {{ icon('arrow', 'icon xs') }}</a></div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Task</th><th>Project</th><th>Assignee</th><th>Priority</th><th>Status</th><th>Due</th></tr></thead>
+      <tbody>
+      {% for t in recent %}
+      <tr>
+        <td class="strong">{{ t.title }}</td>
+        <td>{{ project_tag(t.project, t.project_color) }}</td>
+        <td>{% if t.member %}<span class="person">{{ avatar(t.member, 'sm') }}{{ t.member }}</span>{% else %}<span class="muted">Unassigned</span>{% endif %}</td>
+        <td>{{ priority_badge(t.priority) }}</td>
+        <td>{{ status_badge(t.status) }}</td>
+        <td class="{{ 'overdue-text' if is_overdue(t) }}">{{ t.due_date|nice_date }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="empty-line">No tasks yet. Create your first task.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

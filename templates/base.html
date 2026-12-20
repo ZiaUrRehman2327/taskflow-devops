@@ -1,0 +1,73 @@
+{% from "_icons.html" import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TaskFlow - team task management, deployed on Microsoft Azure with Jenkins and GitHub Actions.">
+  <title>{% block title %}Dashboard{% endblock %} · TaskFlow</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}">
+      <img src="{{ url_for('static', filename='logo.svg') }}" alt="TaskFlow logo" width="36" height="36">
+      <span class="brand-name">TaskFlow</span>
+    </a>
+    <p class="nav-label">Workspace</p>
+    <nav class="nav">
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if active == 'dashboard' }}">{{ icon('home') }}Dashboard</a>
+      <a href="{{ url_for('tasks') }}" class="{{ 'active' if active == 'tasks' }}">{{ icon('tasks') }}Tasks</a>
+      <a href="{{ url_for('projects') }}" class="{{ 'active' if active == 'projects' }}">{{ icon('folder') }}Projects</a>
+      <a href="{{ url_for('team') }}" class="{{ 'active' if active == 'team' }}">{{ icon('users') }}Team</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="deploy-card">
+        <div class="deploy-row">{{ icon('cloud', 'icon sm') }}<span>Microsoft Azure</span></div>
+        <div class="deploy-meta">
+          <span class="dot"></span>{{ app_env }}
+        </div>
+        <code class="version">{{ app_version }}</code>
+      </div>
+    </div>
+  </aside>
+  <label for="nav-toggle" class="scrim" aria-hidden="true"></label>
+
+  <div class="main">
+    <header class="topbar">
+      <label for="nav-toggle" class="menu-btn" aria-label="Open menu">{{ icon('menu') }}</label>
+      <div class="page-head">
+        <h1>{% block heading %}Dashboard{% endblock %}</h1>
+        <p class="subtitle">{% block subtitle %}{% endblock %}</p>
+      </div>
+      <div class="topbar-actions">{% block actions %}{% endblock %}</div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="toasts">
+        {% for category, message in messages %}
+        <div class="toast toast-{{ category }}" role="status">
+          {{ icon('check' if category == 'success' else 'alert', 'icon sm') }}<span>{{ message }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+      <span>&copy; {{ today.year }} TaskFlow &middot; Cloud Computing Project</span>
+      <span>env: <strong>{{ app_env }}</strong> &middot; version: <strong>{{ app_version }}</strong></span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Page not found{% endblock %}
+{% block heading %}Page not found{% endblock %}
+{% block content %}
+<section class="panel empty-state">
+  <p class="big-code">404</p>
+  <h2>We couldn't find that page</h2>
+  <p class="sub">The link may be broken or the page may have been moved.</p>
+  <a class="btn btn-primary" href="{{ url_for('dashboard') }}">{{ icon('home', 'icon sm') }}Back to dashboard</a>
+</section>
+{% endblock %}

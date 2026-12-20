@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Projects{% endblock %}
+{% block heading %}Projects{% endblock %}
+{% block subtitle %}Group related tasks and follow their progress{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-head"><h2>{{ icon('plus', 'icon sm') }} New project</h2></div>
+  <form method="post" class="form-grid">
+    <label class="field span-2">Project name<input name="name" placeholder="e.g. Payment Gateway" required></label>
+    <label class="field span-2">Description<input name="description" placeholder="What is this project about?"></label>
+    <fieldset class="field span-3 colors">
+      <legend>Label colour</legend>
+      {% for c in colors %}
+      <label class="color-opt"><input type="radio" name="color" value="{{ c }}" {% if loop.first %}checked{% endif %}><span class="swatch tag-{{ c }}"></span></label>
+      {% endfor %}
+    </fieldset>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">{{ icon('plus', 'icon sm') }}Create project</button></div>
+  </form>
+</section>
+
+<section class="cards-grid">
+  {% for p in projects %}
+  {% set pct = ((p.done_count or 0) * 100 / p.task_count)|round|int if p.task_count else 0 %}
+  <article class="project-card">
+    <div class="project-top">
+      <span class="project-icon tag-{{ p.color }}">{{ icon('folder') }}</span>
+      <form method="post" action="{{ url_for('delete_project', project_id=p.id) }}">
+        <button class="icon-btn" type="submit" title="Delete project" aria-label="Delete project">{{ icon('trash', 'icon sm') }}</button>
+      </form>
+    </div>
+    <h3>{{ p.name }}</h3>
+    <p class="sub">{{ p.description or 'No description' }}</p>
+    <div class="progress-head"><span>{{ p.done_count or 0 }} / {{ p.task_count }} tasks done</span><strong>{{ pct }}%</strong></div>
+    <div class="progress"><div class="progress-fill fill-{{ p.color }}" style="width: {{ pct }}%"></div></div>
+    <a class="link" href="{{ url_for('tasks') }}">Open tasks {{ icon('arrow', 'icon xs') }}</a>
+  </article>
+  {% else %}
+  <div class="panel empty-line">No projects yet. Create one above.</div>
+  {% endfor %}
+</section>
+{% endblock %}

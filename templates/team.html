@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import avatar with context %}
+{% block title %}Team{% endblock %}
+{% block heading %}Team{% endblock %}
+{% block subtitle %}People in this workspace and their workload{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-head"><h2>{{ icon('plus', 'icon sm') }} Add a member</h2></div>
+  <form method="post" class="form-grid">
+    <label class="field">Full name<input name="name" placeholder="e.g. Hamza Ali" required></label>
+    <label class="field">Role<input name="role" placeholder="e.g. Developer"></label>
+    <label class="field">Email<input type="email" name="email" placeholder="name@example.com"></label>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">{{ icon('plus', 'icon sm') }}Add member</button></div>
+  </form>
+</section>
+
+<section class="cards-grid">
+  {% for m in members %}
+  <article class="member-card">
+    <form method="post" action="{{ url_for('delete_member', member_id=m.id) }}" class="corner">
+      <button class="icon-btn" type="submit" title="Remove member" aria-label="Remove member">{{ icon('x', 'icon sm') }}</button>
+    </form>
+    {{ avatar(m.name, 'lg') }}
+    <h3>{{ m.name }}</h3>
+    <p class="sub">{{ m.role or 'Team member' }}</p>
+    {% if m.email %}<p class="email">{{ icon('mail', 'icon xs') }} {{ m.email }}</p>{% endif %}
+    <div class="member-stats">
+      <div><span>{{ m.task_count }}</span>Assigned</div>
+      <div><span>{{ m.open_count or 0 }}</span>Open</div>
+      <div><span>{{ m.task_count - (m.open_count or 0) }}</span>Done</div>
+    </div>
+  </article>
+  {% else %}
+  <div class="panel empty-line">No team members yet.</div>
+  {% endfor %}
+</section>
+{% endblock %}

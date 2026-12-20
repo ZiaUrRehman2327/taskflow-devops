@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import priority_badge, avatar, project_tag with context %}
+{% block title %}Tasks{% endblock %}
+{% block heading %}Tasks{% endblock %}
+{% block subtitle %}Plan, assign and track every piece of work{% endblock %}
+{% block content %}
+<section class="panel" id="new">
+  <div class="panel-head"><h2>{{ icon('plus', 'icon sm') }} Create a task</h2></div>
+  <form method="post" class="form-grid">
+    <label class="field span-2">Title<input name="title" placeholder="e.g. Configure Azure health check" required></label>
+    <label class="field span-2">Description<input name="description" placeholder="Short description (optional)"></label>
+    <label class="field">Priority
+      <select name="priority">{% for p in priorities %}<option {% if p == 'Medium' %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+    </label>
+    <label class="field">Due date<input type="date" name="due_date"></label>
+    <label class="field">Project
+      <select name="project_id"><option value="">No project</option>{% for p in projects %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select>
+    </label>
+    <label class="field">Assignee
+      <select name="member_id"><option value="">Unassigned</option>{% for m in members %}<option value="{{ m.id }}">{{ m.name }}</option>{% endfor %}</select>
+    </label>
+    <div class="form-actions span-4"><button type="submit" class="btn btn-primary">{{ icon('plus', 'icon sm') }}Add task</button></div>
+  </form>
+</section>
+
+<div class="tabs">
+  <a href="{{ url_for('tasks') }}" class="tab {{ 'active' if not status_filter }}">All <span class="count">{{ total }}</span></a>
+  {% for s in statuses %}
+  <a href="{{ url_for('tasks', status=s) }}" class="tab {{ 'active' if status_filter == s }}">{{ s }} <span class="count">{{ counts[s] }}</span></a>
+  {% endfor %}
+</div>
+
+<section class="panel flush">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Task</th><th>Project</th><th>Assignee</th><th>Priority</th><th>Due</th><th>Status</th><th class="right">Actions</th></tr></thead>
+      <tbody>
+      {% for t in tasks %}
+      <tr class="{{ 'row-done' if t.status == 'Done' }}">
+        <td><p class="strong">{{ t.title }}</p>{% if t.description %}<p class="sub">{{ t.description }}</p>{% endif %}</td>
+        <td>{{ project_tag(t.project, t.project_color) }}</td>
+        <td>{% if t.member %}<span class="person">{{ avatar(t.member, 'sm') }}{{ t.member }}</span>{% else %}<span class="muted">Unassigned</span>{% endif %}</td>
+        <td>{{ priority_badge(t.priority) }}</td>
+        <td class="nowrap {{ 'overdue-text' if is_overdue(t) }}">{% if is_overdue(t) %}{{ icon('alert', 'icon xs') }} {% endif %}{{ t.due_date|nice_date }}</td>
+        <td>
+          <form method="post" action="{{ url_for('update_status', task_id=t.id) }}">
+            <select name="status" class="status-select st-{{ t.status|lower|replace(' ', '-') }}" onchange="this.form.submit()" aria-label="Change status">
+              {% for s in statuses %}<option {% if s == t.status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+            </select>
+          </form>
+        </td>
+        <td class="right">
+          <form method="post" action="{{ url_for('delete_task', task_id=t.id) }}">
+            <button class="icon-btn danger" type="submit" title="Delete task" aria-label="Delete task">{{ icon('trash', 'icon sm') }}</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty-line">No tasks found for this filter.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

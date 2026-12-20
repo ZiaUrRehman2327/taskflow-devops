@@ -1,0 +1,15 @@
+{% macro priority_badge(p) -%}
+<span class="badge prio-{{ p|lower }}"><span class="badge-dot"></span>{{ p }}</span>
+{%- endmacro %}
+
+{% macro status_badge(s) -%}
+<span class="badge status-{{ s|lower|replace(' ', '-') }}">{{ s }}</span>
+{%- endmacro %}
+
+{% macro avatar(name, size='') -%}
+<span class="avatar {{ size }} av-{{ (name|length) % 6 }}" title="{{ name }}">{{ initials(name) }}</span>
+{%- endmacro %}
+
+{% macro project_tag(name, color) -%}
+{% if name %}<span class="tag tag-{{ color or 'indigo' }}">{{ name }}</span>{% else %}<span class="muted">-</span>{% endif %}
+{%- endmacro %}
