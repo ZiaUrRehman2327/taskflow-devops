@@ -1,0 +1,125 @@
+# ============================================================
+# CD workflow (GitHub Actions pipeline):
+#   push to main  ->  test  ->  build + push image to Docker Hub
+#                 ->  deploy image to Azure App Service  ->  verify
+# Manual run (Actions tab > "Run workflow") with an image tag = ROLLBACK
+# to an older, known-good image (Scenario D: Deployment Recovery).
+# Azure login uses OpenID Connect (OIDC) - no Azure password stored in GitHub.
+# ============================================================
+name: CD - Build, Push and Deploy to Azure
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      rollback_tag:
+        description: "Image tag to redeploy (e.g. gha-1a2b3c4). Leave empty for a normal build."
+        required: false
+        default: ""
+
+env:
+  IMAGE_NAME: ${{ vars.DOCKERHUB_USERNAME }}/taskflow
+  AZURE_WEBAPP_NAME: ${{ vars.AZURE_WEBAPP_NAME }}
+  AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+
+permissions:
+  id-token: write      # needed for OIDC login to Azure
+  contents: read
+
+concurrency:
+  group: azure-deploy  # never run two deployments at the same time
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: 1. Test
+    if: github.event.inputs.rollback_tag == ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run automated tests
+        run: python -m pytest -v tests
+
+  build-push:
+    name: 2. Build and push Docker image
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Create image tag from commit
+        id: tag
+        run: echo "tag=gha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Build and push image
+        run: |
+          docker build --build-arg APP_VERSION=${{ steps.tag.outputs.tag }} \
+            -t $IMAGE_NAME:${{ steps.tag.outputs.tag }} -t $IMAGE_NAME:latest .
+          docker push $IMAGE_NAME:${{ steps.tag.outputs.tag }}
+          docker push $IMAGE_NAME:latest
+
+  deploy:
+    name: 3. Deploy to Azure and verify
+    needs: build-push
+    # run after a normal build, OR directly when a rollback tag was given
+    if: always() && (needs.build-push.result == 'success' || github.event.inputs.rollback_tag != '')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Choose image tag
+        id: pick
+        run: |
+          TAG="${{ github.event.inputs.rollback_tag }}"
+          if [ -z "$TAG" ]; then TAG="${{ needs.build-push.outputs.tag }}"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Deploying image: $IMAGE_NAME:$TAG"
+
+      - name: Azure login (OIDC, no secret password)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Point the Web App at the new image
+        run: |
+          az webapp config container set \
+            --name "$AZURE_WEBAPP_NAME" --resource-group "$AZURE_RESOURCE_GROUP" \
+            --container-image-name "docker.io/$IMAGE_NAME:${{ steps.pick.outputs.tag }}"
+          az webapp config appsettings set \
+            --name "$AZURE_WEBAPP_NAME" --resource-group "$AZURE_RESOURCE_GROUP" \
+            --settings APP_VERSION="${{ steps.pick.outputs.tag }}" DEPLOYED_BY="github-actions" \
+            --output none
+          az webapp restart --name "$AZURE_WEBAPP_NAME" --resource-group "$AZURE_RESOURCE_GROUP"
+
+      - name: Verify deployment (health check)
+        run: |
+          URL="https://$(az webapp show -n "$AZURE_WEBAPP_NAME" -g "$AZURE_RESOURCE_GROUP" --query defaultHostName -o tsv)"
+          echo "App URL: $URL"
+          for i in $(seq 1 30); do
+            BODY=$(curl -s --max-time 20 "$URL/health" || true)
+            echo "Attempt $i: $BODY"
+            if echo "$BODY" | grep -q "${{ steps.pick.outputs.tag }}"; then
+              echo "Deployment verified: $URL is serving ${{ steps.pick.outputs.tag }}"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "App did not serve the new version in time"; exit 1
+
+      - name: Azure logout
+        if: always()
+        run: az logout
