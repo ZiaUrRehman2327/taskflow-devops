@@ -319,7 +319,7 @@ def create_app(test_config=None):
 
     @app.get("/health")
     def health():
-        get_db().execute("SELECT 1")G323
+        get_db().execute("SELECT 1")
         return jsonify(status="healthy", version=app.config["APP_VERSION"],
                        environment=app.config["APP_ENV"])
 
