@@ -6,7 +6,7 @@
 
 **Team task management, shipped to Microsoft Azure by two independent CI/CD pipelines.**
 
-[![CI](https://github.com/ZiaUrRehman2327/taskflow-devops/actions/workflows/ci.yml/badge.svg)](https://github.com/ZiaUrRehman2327/taskflow-devops/actions/workflows/ci.yml)
+[![CI](https://github.com/ZiaUrRehman2327/taskflow-devops/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/ZiaUrRehman2327/taskflow-devops/actions/workflows/ci.yml)
 [![CD](https://github.com/ZiaUrRehman2327/taskflow-devops/actions/workflows/cd.yml/badge.svg)](https://github.com/ZiaUrRehman2327/taskflow-devops/actions/workflows/cd.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-3.1-000000?logo=flask)
