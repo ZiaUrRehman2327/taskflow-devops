@@ -4,7 +4,7 @@
 
 # TaskFlow
 
-**Team task management, shipped to Microsoft Azure by two independent CI/CD pipelines.**
+**Task management, shipped to Microsoft Azure by two independent CI/CD pipelines.**
 
 [![CI](https://github.com/ZiaUrRehman2327/taskflow-devops/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/ZiaUrRehman2327/taskflow-devops/actions/workflows/ci.yml)
 [![CD](https://github.com/ZiaUrRehman2327/taskflow-devops/actions/workflows/cd.yml/badge.svg)](https://github.com/ZiaUrRehman2327/taskflow-devops/actions/workflows/cd.yml)
